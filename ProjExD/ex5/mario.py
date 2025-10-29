@@ -17,12 +17,28 @@ RED = (220, 20, 60)
 
 class Player:
     def __init__(self, x, y):
-        self.rect = pg.Rect(x, y, 40, 50)
+        size = (80, 90)
+        self.rect = pg.Rect(x, y, size[0], size[1])
         self.vx = 0.0
         self.vy = 0.0
         self.speed = 5
         self.jump_power = 14
         self.on_ground = False
+        self.direction = "right"  # "right" or "left"
+
+        # 画像をロードしてサイズを調整
+        # 事前に img/ フォルダに画像ファイルを配置してください
+        # 右向き画像
+        img_right_orig = pg.image.load("img/penguin_right.png").convert_alpha()
+        self.image_right = pg.transform.scale(img_right_orig, size)
+        self.image_left = pg.transform.flip(self.image_right, True, False)
+        self.image = self.image_right # 初期画像を設定
+        # ジャンプ画像
+        img_jump_orig = pg.image.load("img/penguin_jump.png").convert_alpha()
+        self.image_jump_right = pg.transform.scale(img_jump_orig, size)
+        self.image_jump_left = pg.transform.flip(self.image_jump_right, True, False)
+        
+#        
 
     def handle_input(self, keys):
         self.vx = 0
@@ -30,7 +46,9 @@ class Player:
             self.vx = -self.speed
         if keys[pg.K_RIGHT] or keys[pg.K_d]:
             self.vx = self.speed
-        if (keys[pg.K_SPACE] or keys[pg.K_z] or keys[pg.K_UP]) and self.on_ground:
+        if self.vx > 0: self.direction = "right"
+        if self.vx < 0: self.direction = "left"
+        if (keys[pg.K_SPACE]) and self.on_ground:
             self.vy = -self.jump_power
             self.on_ground = False
 
@@ -49,7 +67,7 @@ class Player:
         self.on_ground = False
         self.collide(0, self.vy, platforms)
 
-    def collide(self, vx, vy, platforms):
+    def collide(self, vx, vy, platforms): #
         for p in platforms:
             if self.rect.colliderect(p):
                 if vx > 0:  # moving right
@@ -62,29 +80,47 @@ class Player:
                     self.on_ground = True
                 if vy < 0:  # jumping
                     self.rect.top = p.bottom
+                    self.on_ground = False
                     self.vy = 0
 
     def draw(self, surf):
-        pg.draw.rect(surf, RED, self.rect)
+        if self.direction == "right":
+                self.image = self.image_right
+        else:
+                self.image = self.image_left
+        surf.blit(self.image, self.rect)
 
 class Enemy:
     def __init__(self, x, y, w=40, h=40, left_bound=None, right_bound=None):
-        self.rect = pg.Rect(x, y, w, h)
+        # 画像と当たり判定のサイズを合わせる
+        size = (80, 90)
+        self.rect = pg.Rect(x, 480, size[0], size[1])
         self.vx = 2
         self.left_bound = left_bound
         self.right_bound = right_bound
 
+        img_right_orig = pg.image.load("img/sirokuma.png").convert_alpha()
+        self.image_right = pg.transform.scale(img_right_orig, size)
+        self.image_left = pg.transform.flip(self.image_right, True, False)
+        self.image = self.image_left
+        
     def update(self):
         self.rect.x += self.vx
         if self.left_bound is not None and self.rect.left < self.left_bound:
             self.rect.left = self.left_bound
             self.vx *= -1
+            self.image = self.image_left
         if self.right_bound is not None and self.rect.right > self.right_bound:
             self.rect.right = self.right_bound
             self.vx *= -1
+            self.image = self.image_right
+
 
     def draw(self, surf):
-        pg.draw.rect(surf, (80, 0, 80), self.rect)
+        # rectの底辺に画像の底辺を合わせて描画する
+        image_rect = self.image.get_rect()
+        image_rect.bottomleft = self.rect.bottomleft
+        surf.blit(self.image, image_rect)
 
 def build_level():
     # Simple static level: platforms as Rects
