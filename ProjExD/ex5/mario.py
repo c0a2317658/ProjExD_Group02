@@ -276,6 +276,7 @@ def build_level():
     ground_platforms = []
     floating_platforms = []
     hatena_platforms = []
+    hatena_emp_platforms = []
     goal_platforms = []
     ground_y = HEIGHT - 40
     # ground
@@ -297,9 +298,11 @@ def build_level():
    
     # はてなブロック
     hatena_platforms.append(pg.Rect(480, 120, 40, 40))
+
+    hatena_emp_platforms.append(pg.Rect(200, 120, 40, 40))
     # ゴール
     goal_platforms.append(pg.Rect(800, HEIGHT - 40 - 180, 40, 80))
-    return ground_platforms, floating_platforms, hatena_platforms, goal_platforms
+    return ground_platforms, floating_platforms, hatena_platforms, goal_platforms,hatena_emp_platforms
 
 def draw_text(surf, text, size, x, y, color=BLACK, center=True):
     """画面にテキストを描画する"""
@@ -329,10 +332,13 @@ def main():
     goal_img = pg.image.load("img/goal_pole.png").convert_alpha()
         # はてな画像
     hatena_img = pg.image.load("img/hatena.png").convert_alpha()
+        # はてな空画像
+    hatena_img_emp = pg.image.load("img/hatena_empty.png").convert_alpha()
+    
     player = Player(50, HEIGHT - 90)
-    ground_platforms, floating_platforms, hatena_platforms, goal_platforms = build_level()
+    ground_platforms, floating_platforms, hatena_platforms, goal_platforms , hatena_emp_platforms= build_level()
 
-    platforms = ground_platforms + floating_platforms + hatena_platforms + goal_platforms
+    platforms = ground_platforms + floating_platforms + hatena_platforms + goal_platforms + hatena_emp_platforms
 
     # Enemy の初期Y座標を修正: 足元を基準に配置
     import random
@@ -449,6 +455,13 @@ def main():
         for p in hatena_platforms:
             # 元画像の縦横比を維持し、p.heightを基準にリサイズ
             scaled_img = pg.transform.scale(hatena_img,(p.width, p.height))
+            p.size = scaled_img.get_size()
+            p.center = p.center
+            screen.blit(scaled_img, p)
+        #はてなemptyを描画
+        for p in hatena_emp_platforms:
+            # 元画像の縦横比を維持し、p.heightを基準にリサイズ
+            scaled_img = pg.transform.scale(hatena_img_emp,(p.width, p.height))
             p.size = scaled_img.get_size()
             p.center = p.center
             screen.blit(scaled_img, p)
