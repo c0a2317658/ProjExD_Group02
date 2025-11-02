@@ -347,7 +347,7 @@ def main():
     projectiles = []
 
     # 右上に能力を表示するインスタンスを作成
-    power_display = PowerUpDisplay(pos=(WIDTH - 50, 10))
+    power_display = PowerUpDisplay(pos=(WIDTH - 80, 30))
 
     font = pg.font.Font(None, 36)
     play_time = 0.0
@@ -467,8 +467,9 @@ def main():
 
         # 現在の能力を右上に表示
         power_display.draw(screen, player.power)
-        # タイムを表示
-        draw_text(screen, f"Time: {play_time:.2f}", 30, WIDTH - 100, 50, WHITE)
+        # タイムを左上に表示(黒い四角の上に白文字)
+        draw_text(screen, f"Time: {play_time:.2f}", 30, 80, 50, WHITE)
+
         pg.display.flip()
 
     pg.quit()
